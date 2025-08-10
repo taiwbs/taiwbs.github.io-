@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>外眼筋クイズ</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: #0f172a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #38bdf8;
+      --ring: 0 0 0 3px rgba(14,165,233,.35);
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(2,6,23,.25);
+      --shadow-soft: 0 6px 18px rgba(2,6,23,.18);
+      --spacing: clamp(16px, 2vw, 24px);
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg: #f6f7fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --shadow: 0 10px 28px rgba(15,23,42,.12);
+        --shadow-soft: 0 6px 16px rgba(15,23,42,.08);
+      }
+    }
+    *{ box-sizing: border-box; }
+    html,body{
+      height: 100%;
+      margin: 0;
+      font-family: "Noto Sans JP", system-ui, -apple-system, Segoe UI, Meiryo, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.18), transparent 60%),
+        radial-gradient(1000px 500px at 110% 10%, rgba(99,102,241,.18), transparent 60%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .wrap{
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: calc(var(--spacing)*1.5) var(--spacing);
+    }
+    .card{
+      width: min(760px, 92vw);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 2.8vw, 36px);
+      border: 1px solid rgba(148,163,184,.16);
+      backdrop-filter: saturate(1.1) blur(4px);
+    }
+    .title{
+      margin: 0 0 4px;
+      font-weight: 700;
+      font-size: clamp(22px, 3.2vw, 28px);
+      letter-spacing: .02em;
+    }
+    .subtitle{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-weight: 300;
+      font-size: clamp(14px, 2.3vw, 16px);
+    }
+    .mode-row{
+      display:flex; gap:8px; align-items:center; justify-content:space-between; margin-bottom: 16px;
+      color: var(--muted); font-size: 13px;
+    }
+    .mode-badge{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      border: 1px solid rgba(148,163,184,.28);
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+      color: var(--text); font-weight:700; letter-spacing:.02em;
+    }
+    .pill{
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #082f49;
+      background: linear-gradient(180deg, rgba(125,211,252,.9), rgba(56,189,248,.9));
+      border: 1px solid rgba(56,189,248,.55); text-transform: uppercase;
+    }
+    .qa{
+      border: 1px solid rgba(148,163,184,.18);
+      border-radius: calc(var(--radius) - 6px);
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .q-label{
+      font-size: 13px; color: var(--muted); margin: 0 0 6px;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .question{
+      display: block;
+      font-weight: 700; font-size: clamp(18px, 2.8vw, 22px); margin: 0;
+    }
+    .answer{
+      margin-top: 14px; border-top: 1px dashed rgba(148,163,184,.35);
+      padding-top: 12px; display: none;
+    }
+    .answer.visible{ display:block; animation: fade .2s ease }
+    @keyframes fade { from{opacity:0; transform: translateY(-4px)} to{opacity:1; transform:none} }
+    ul{ margin: 10px 0 0; padding-left: 1.2em; }
+    li{ margin: 6px 0; }
+    .kv{ display:inline-block; min-width:5.5em; font-weight:700; color: var(--accent-2); }
+    .footer{
+      margin-top: 18px; display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center; color: var(--muted); font-size:13px;
+    }
+    .btn{
+      appearance: none; border: 1px solid rgba(148,163,184,.28); background: transparent; color: var(--text);
+      padding: 10px 14px; font-size: 14px; border-radius: 10px; cursor: pointer;
+      transition: transform .08s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover{ border-color: rgba(56,189,248,.55); background: rgba(56,189,248,.08); }
+    .btn:active{ transform: translateY(1px); }
+    .progress{ color: var(--muted); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="region" aria-labelledby="title">
+      <h1 id="title" class="title">外眼筋 作用クイズ</h1>
+      <p class="subtitle" id="subtitle">ボタンを押すと、1問ずつランダムに出題します。</p>
+
+      <div class="mode-row">
+        <span class="mode-badge" id="modeLabel">モード：筋名 → 作用</span>
+        <div style="display:flex; gap:8px">
+          <button class="btn" id="modeToggle" aria-pressed="false" aria-label="出題モード切り替え">モード切替</button>
+        </div>
+      </div>
+
+      <!-- 出題エリア -->
+      <section class="qa" aria-live="polite">
+        <p class="q-label">Question</p>
+        <div class="question" id="q"></div>
+
+        <div class="answer" id="answer">
+          <p class="q-label" style="margin-top:0">Answer</p>
+          <div id="ans-box"></div>
+        </div>
+      </section>
+
+      <!-- 操作ボタン -->
+      <div class="footer">
+        <span class="progress" id="progress">0 / 0</span>
+        <div style="display:flex; gap:8px">
+          <button class="btn" id="reveal">答えを見る (Space)</button>
+          <button class="btn" id="next">次の問題 (Enter)</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 出題データ
+    const BANK = [
+      { name:"上直筋", abbr:"SR", acts:[{k:"主作用:",v:"上転"},{k:"補助作用:",v:"内方回旋"},{k:"補助作用:",v:"内転"}] },
+      { name:"下直筋", abbr:"IR", acts:[{k:"主作用:",v:"下転"},{k:"補助作用:",v:"外方回旋"},{k:"補助作用:",v:"内転"}] },
+      { name:"内直筋", abbr:"MR", acts:[{k:"主作用:",v:"内転"}] },
+      { name:"外直筋", abbr:"LR", acts:[{k:"主作用:",v:"外転"}] },
+      { name:"上斜筋", abbr:"SO", acts:[{k:"主作用:",v:"下転"},{k:"補助作用:",v:"内方回旋"},{k:"補助作用:",v:"外転"}] },
+      { name:"下斜筋", abbr:"IO", acts:[{k:"主作用:",v:"上転"},{k:"補助作用:",v:"外方回旋"},{k:"補助作用:",v:"外転"}] },
+    ];
+
+    // 要素参照
+    const qEl = document.getElementById('q');
+    const ansBox = document.getElementById('answer');
+    const ansInner = document.getElementById('ans-box');
+    const btnReveal = document.getElementById('reveal');
+    const btnNext = document.getElementById('next');
+    const progressEl = document.getElementById('progress');
+    const modeToggle = document.getElementById('modeToggle');
+    const modeLabel = document.getElementById('modeLabel');
+    const subtitle = document.getElementById('subtitle');
+
+    // 状態
+    // mode: "nameToActs"（筋名→作用） or "actsToName"（作用→筋名）
+    let mode = "nameToActs";
+    let order = [];
+    let idx = -1;
+
+    function shuffle(array){
+      for(let i = array.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function newRound(){
+      order = shuffle([...Array(BANK.length).keys()]);
+      idx = -1;
+      updateProgress();
+    }
+
+    function updateProgress(){
+      progressEl.textContent = `${Math.max(0, idx)}/${BANK.length}`;
+    }
+
+    function renderQuestion(item){
+      if(mode === "nameToActs"){
+        // 質問 = 筋名、答え = 作用
+        qEl.innerHTML = `${item.name} <span class="pill" aria-hidden="true">${item.abbr}</span>`;
+        ansInner.innerHTML = `
+          <ul>${item.acts.map(a => `<li><span class="kv">${a.k}</span> ${a.v}</li>`).join('')}</ul>
+        `;
+      }else{
+        // 質問 = 作用（箇条書き）、答え = 筋名
+        qEl.innerHTML = `
+          <div style="font-weight:600; margin-bottom:6px;">この作用の筋は？</div>
+          <ul style="margin-top:8px;">
+            ${item.acts.map(a => `<li><span class="kv">${a.k}</span> ${a.v}</li>`).join('')}
+          </ul>
+        `;
+        ansInner.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px;">
+            ${item.name} <span class="pill" aria-hidden="true">${item.abbr}</span>
+          </div>
+        `;
+      }
+      ansBox.classList.remove('visible');
+    }
+
+    function nextQuestion(){
+      idx++;
+      if(idx >= order.length){
+        newRound();
+        idx = 0;
+      }
+      const item = BANK[ order[idx] ];
+      renderQuestion(item);
+      updateProgress();
+      btnNext.blur();
+    }
+
+    function reveal(){
+      ansBox.classList.add('visible');
+      btnReveal.blur();
+    }
+
+    function handleKey(e){
+      if(e.target.tagName === 'BUTTON') return;
+      if(e.code === 'Space'){
+        e.preventDefault(); reveal();
+      }else if(e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'ArrowRight'){
+        e.preventDefault(); nextQuestion();
+      }
+    }
+
+    function updateModeUI(){
+      modeLabel.textContent = `モード：${mode === "nameToActs" ? "筋名 → 作用" : "作用 → 筋名"}`;
+      subtitle.textContent = mode === "nameToActs"
+        ? "（筋名が出題。答えで作用を確認）"
+        : "（作用が出題。該当する筋名を当てる）";
+      modeToggle.setAttribute('aria-pressed', mode === "actsToName");
+    }
+
+    function toggleMode(){
+      mode = (mode === "nameToActs") ? "actsToName" : "nameToActs";
+      updateModeUI();
+      // 新しいモードでラウンドをリセット
+      newRound();
+      nextQuestion();
+      modeToggle.blur();
+    }
+
+    // 初期化
+    btnReveal.addEventListener('click', reveal);
+    btnNext.addEventListener('click', nextQuestion);
+    modeToggle.addEventListener('click', toggleMode);
+    window.addEventListener('keydown', handleKey);
+
+    // 起動
+    updateModeUI();
+    progressEl.textContent = `0/${BANK.length}`;
+    newRound();
+    nextQuestion();
+  </script>
+</body>
+</html>
